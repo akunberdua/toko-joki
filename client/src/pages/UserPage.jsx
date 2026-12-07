@@ -5,6 +5,13 @@ import qrisLogo from '../assets/qris-logo.png';
 import danaLogo from '../assets/dana.jpg';
 import gopayLogo from '../assets/gopay.jpg';
 import shopeepayLogo from '../assets/shopeepay.png';
+import googlePlayLogo from '../assets/google-play.png';
+import konamiLogo from '../assets/konami.png';
+
+const ACCOUNT_LOGOS = {
+  'Google Play': googlePlayLogo,
+  Konami: konamiLogo
+};
 
 const EWALLET_LOGOS = {
   DANA: danaLogo,
@@ -15,14 +22,14 @@ const EWALLET_LOGOS = {
 export default function UserPage() {
   const [layanan, setLayanan] = useState(DEFAULT_SERVICES);
   const [selectedLayanan, setSelectedLayanan] = useState(DEFAULT_SERVICES[0]?.nama || '');
-  
+
   // Metode pembayaran: 'QRIS' atau 'E-Wallet' (Pembayaran bank dihilangkan)
   const [metodeKategori, setMetodeKategori] = useState('QRIS');
   const [selectedEwallet, setSelectedEwallet] = useState('DANA'); // 'DANA' | 'ShopeePay' | 'GoPay'
 
   const [namaUser, setNamaUser] = useState('');
   const [idGame, setIdGame] = useState('');
-  const [catatan, setCatatan] = useState('');
+  const [jenisAkun, setJenisAkun] = useState('Google Play');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderNotice, setOrderNotice] = useState(null);
 
@@ -99,9 +106,9 @@ export default function UserPage() {
       `👤 Nama Pelanggan: ${namaUser.trim()}\n` +
       (idGame.trim() ? `🎮 ID/Nickname Game: ${idGame.trim()}\n` : '') +
       `📦 Paket Layanan: ${selectedLayanan}\n` +
+      `🔐 Login Akun: ${jenisAkun}\n` +
       `💳 Metode Bayar: ${namaMetodeBayar}\n` +
-      `💰 Total Tagihan: ${hargaFormatted}\n` +
-      (catatan.trim() ? `📝 Catatan: ${catatan.trim()}\n` : '');
+      `💰 Total Tagihan: ${hargaFormatted}\n`;
 
     if (metodeKategori === 'QRIS') {
       pesanWap += `\nSaya melakukan pembayaran via scan QRIS Elite Boosting sebesar ${hargaFormatted}. Berikut saya kirimkan foto/screenshot bukti transfernya ya min. Mohon segera diproses!`;
@@ -139,7 +146,7 @@ export default function UserPage() {
       // Reset form input
       setNamaUser('');
       setIdGame('');
-      setCatatan('');
+      setJenisAkun('Google Play');
     }
   };
 
@@ -574,25 +581,50 @@ export default function UserPage() {
 
             <div>
               <label style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                📝 Catatan Khusus (Opsional)
+                🔐 Login Akun Menggunakan
               </label>
-              <input
-                type="text"
-                placeholder="Catatan tambahan untuk joki"
-                value={catatan}
-                onChange={(e) => setCatatan(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '12px 14px',
-                  background: '#07090e',
-                  border: '1px solid #1e2638',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '14px',
-                  outline: 'none',
-                  boxSizing: 'border-box'
-                }}
-              />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                {['Google Play', 'Konami'].map((akun) => {
+                  const isSelected = jenisAkun === akun;
+                  return (
+                    <button
+                      type="button"
+                      key={akun}
+                      onClick={() => setJenisAkun(akun)}
+                      style={{
+                        padding: '10px',
+                        background: isSelected ? 'rgba(16, 185, 129, 0.12)' : '#07090e',
+                        border: isSelected ? '2px solid #10b981' : '1px solid #1e2638',
+                        borderRadius: '8px',
+                        color: isSelected ? '#fff' : '#cbd5e1',
+                        fontWeight: 700,
+                        fontSize: '13px',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px'
+                      }}
+                    >
+                      <img
+                        src={ACCOUNT_LOGOS[akun]}
+                        alt={akun}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          borderRadius: '4px',
+                          objectFit: 'contain',
+                          background: '#fff',
+                          padding: '2px',
+                          flexShrink: 0
+                        }}
+                      />
+                      <span>{akun}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -607,6 +639,10 @@ export default function UserPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '4px' }}>
               <span style={{ fontSize: '12.5px', color: '#94a3b8' }}>Paket Dipilih</span>
               <span style={{ fontSize: '13px', fontWeight: 600, color: '#f1f5f9' }}>{selectedLayanan || '-'}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '4px' }}>
+              <span style={{ fontSize: '12.5px', color: '#94a3b8' }}>Login Akun</span>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: '#f1f5f9' }}>{jenisAkun}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '4px' }}>
               <span style={{ fontSize: '12.5px', color: '#94a3b8' }}>Metode Bayar</span>
